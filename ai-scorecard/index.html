@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Readiness Scorecard for Small Businesses</title>
+<meta name="description" content="A free 18-question check of how ready a small business is to use AI well: usage, workflows, data, people, and risk.">
+<style>
+  :root{--ink:#172033;--muted:#5b6478;--bg:#f5f7fb;--card:#fff;--line:#e3e6ef;--brand:#0f766e;--brand2:#115e59;--accent:#f59e0b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;padding:40px 18px 56px;text-align:center}
+  header h1{margin:0 0 8px;font-size:clamp(26px,4.5vw,40px)}
+  header p{max-width:680px;margin:0 auto;opacity:.93;font-size:17px}
+  main{max-width:860px;margin:-32px auto 40px;padding:0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 6px 20px rgba(23,32,51,.06);margin-bottom:16px}
+  .facts{font-size:14px;color:var(--muted)}
+  .facts a{color:var(--brand2)}
+  .progress-wrap{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+  .progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress span{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+  .ptext{font-size:13px;color:var(--muted);margin-top:4px}
+  .cat{margin:22px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--brand2);font-weight:700}
+  .q{border-top:1px solid var(--line);padding:14px 0}
+  .q p{margin:0 0 8px;font-weight:600}
+  .scale{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media (max-width:560px){.scale{grid-template-columns:repeat(2,1fr)}}
+  .scale label{border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-size:14px;cursor:pointer;background:#fff}
+  .scale input{position:absolute;opacity:0;pointer-events:none}
+  .scale label:has(input:checked){border-color:var(--brand);background:#e6f4f1;font-weight:700}
+  .scale label:hover{border-color:var(--brand)}
+  .q.missing p{color:#b42318}
+  button.primary{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:14px 26px;font-size:17px;font-weight:700;cursor:pointer}
+  button.secondary{background:#fff;color:var(--brand2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer}
+  .err{color:#b42318;margin-top:8px}
+  .scorebox{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center}
+  @media (max-width:620px){.scorebox{grid-template-columns:1fr;text-align:center}}
+  .ring{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;margin:auto;background:conic-gradient(var(--brand) 0deg,#e6e9f0 0deg)}
+  .ring .inner{width:140px;height:140px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+  .ring .n{font-size:44px;font-weight:800;line-height:1}
+  .ring .s{font-size:13px;color:var(--muted)}
+  h3 small{font-weight:400;color:var(--muted);font-size:13px}
+  .band{font-size:24px;font-weight:800;margin:0}
+  .bar{display:grid;grid-template-columns:210px 1fr 48px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+  @media (max-width:560px){.bar{grid-template-columns:1fr 48px}.bar .track{grid-column:1/3}}
+  .track{background:#eef0f6;border-radius:6px;height:12px;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--brand)}
+  .actions{padding-left:20px}
+  .actions li{margin:8px 0}
+  .cta{background:#fff8e6;border:1px solid #f3d58a;border-radius:12px;padding:16px;margin-top:16px}
+  .cta a{color:var(--brand2);font-weight:700}
+  footer{max-width:860px;margin:0 auto 40px;padding:0 14px;color:var(--muted);font-size:13px}
+  .hidden{display:none}
+  .tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;background:#e6f4f1;color:var(--brand2);margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Readiness Scorecard</h1>
+  <p>18 quick questions for small-business owners. Get an instant score, see where you're strong or exposed, and get a short list of next steps. About 3 minutes. Nothing is sent or stored.</p>
+</header>
+<main>
+  <section class="card facts" id="intro">
+    <b>Why this matters:</b> public surveys disagree on the headline number because they ask different questions. The U.S. Census Bureau's Business Trends and Outlook Survey found overall business AI use between 17% and 20% from December 2025 to May 2026 (<a href="https://www.census.gov/library/stories/2026/05/ai-use-businesses.html" target="_blank" rel="noopener">Census, May 26, 2026</a>). The U.S. Chamber of Commerce's 2026 small-business report says 66% of small businesses now use AI, and 95% of those using AI are working to upskill employees (<a href="https://www.uschamber.com/assets/documents/Empowering-Small-Business-The-Impact-of-Technology-on-U.S.-Small-Business-Small-Business-Report-2026.pdf" target="_blank" rel="noopener">U.S. Chamber, 2026</a>). Gusto's 2026 survey of small businesses found that, among those that haven't adopted AI, 40% cite not knowing where to start (<a href="https://gusto.com/resources/gusto-insights/smb-ai-use-2026" target="_blank" rel="noopener">Gusto, Dec 15, 2026</a>). This scorecard doesn't compare you with those numbers. It shows where your own business stands.
+  </section>
+
+  <form id="quiz" class="card" novalidate>
+    <div class="progress-wrap"><div class="progress"><span id="pbar"></span></div><div class="ptext" id="ptext">0 of 18 answered</div></div>
+    <div id="questions"></div>
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="primary" type="submit">See my score</button>
+      <button class="secondary" type="button" id="btnClear">Clear answers</button>
+    </div>
+    <div class="err hidden" id="err"></div>
+  </form>
+
+  <section class="card hidden" id="results" aria-live="polite">
+    <div class="scorebox">
+      <div class="ring" id="ring"><div class="inner"><div><div class="n" id="scoreN">0</div><div class="s">out of 100</div></div></div></div>
+      <div>
+        <span class="tag" id="bandTag"></span>
+        <p class="band" id="band"></p>
+        <p id="bandText" class="facts" style="font-size:15px"></p>
+      </div>
+    </div>
+    <h3>Breakdown by area</h3>
+    <div id="cats"></div>
+    <h3>Your next steps</h3>
+    <ol class="actions" id="actions"></ol>
+    <div class="cta">
+      <b>Want help implementing?</b> Email <a id="ctaMail" href="mailto:april@insertcoinindustries.com">april@insertcoinindustries.com</a> with your score and the area you most want to improve, and we'll reply with a short, practical suggestion. No obligation.
+    </div>
+    <p class="facts" style="margin-top:12px">This scorecard is a self-assessment for planning. It is not an audit, certification or guarantee of results.</p>
+    <button class="secondary" type="button" id="btnAgain">Change my answers</button>
+  </section>
+</main>
+<footer>
+  Insert Coin Industries LLC, 58 Owaissa Dr, Rochester NY 14622 · <a href="mailto:april@insertcoinindustries.com">april@insertcoinindustries.com</a> · Answers stay in your browser.
+</footer>
+
+<script>
+(function(){
+  var CATS = [
+    {id:'strategy', name:'Goals and priorities', qs:[
+      'We have named one or two specific business problems we want AI to help with.',
+      'We know roughly how many hours a week go to repetitive admin, writing or customer questions.',
+      'Someone in the business owns AI decisions and follow-through.'
+    ], tip:'Pick one repetitive task that eats hours every week, write down how it is done today, and make that the first AI pilot.'},
+    {id:'usage', name:'Current AI use', qs:[
+      'At least one person here uses an AI assistant (such as ChatGPT, Gemini, Copilot or Claude) most weeks.',
+      'We use AI for more than one kind of task (for example writing, customer replies, research or bookkeeping).',
+      'We have tried AI agents or automations that carry out steps for us, or we know what they are.'
+    ], tip:'Start with a free or low-cost AI assistant on everyday writing: customer emails, product descriptions or social posts, with a person checking each result.'},
+    {id:'workflow', name:'Workflows and processes', qs:[
+      'Our most common tasks are written down or done the same way each time.',
+      'Customer questions, quotes and orders follow a clear path from start to finish.',
+      'We reuse templates for emails, quotes, FAQs or posts.'
+    ], tip:'Write down the steps of your most repeated task and save templates for the text you send often. AI helps most where the process is already clear.'},
+    {id:'data', name:'Data and tools', qs:[
+      'Our customer, order and product information lives in digital tools rather than paper or scattered notes.',
+      'Our main tools (email, calendar, store, accounting) can connect to other apps or export data.',
+      'We can find past customer emails, documents or FAQs quickly when we need them.'
+    ], tip:'Gather your FAQs, policies and past customer replies in one shared folder or document. That becomes the reference material an AI assistant needs.'},
+    {id:'people', name:'People and skills', qs:[
+      'The people doing daily work are comfortable trying new software.',
+      'We have set aside time to learn or train on AI tools.',
+      'We know who to ask when an AI tool gives a wrong or odd answer.'
+    ], tip:'Give each person a small weekly slot to try AI on one real task, and share what worked in a short team note.'},
+    {id:'risk', name:'Risk and review', qs:[
+      'A person reviews AI-written content before it reaches customers.',
+      'We have a simple rule about what customer or business information may be entered into AI tools.',
+      'We check facts, prices and policies in AI output before relying on them.'
+    ], tip:'Set two simple rules: a person checks anything AI writes before customers see it, and private customer details stay out of AI tools unless the tool and plan allow it.'}
+  ];
+  var SCALE = [['Not yet',0],['A little',1],['Mostly',2],['Yes, fully',3]];
+  var BANDS = [
+    [0,25,'Getting started','You are early. That is common, and a few basics will move the score quickly.'],
+    [26,50,'Building basics','Some pieces are in place. Focus on one clear use case and a simple review habit.'],
+    [51,75,'Making progress','You have a working base. The next gains come from documenting workflows and connecting your tools.'],
+    [76,100,'Well prepared','You are well set up. Look for repeatable automations and measure the time they save.']
+  ];
+  var answers = {};
+  var qWrap = document.getElementById('questions');
+  var n=0;
+  CATS.forEach(function(c){
+    var h=document.createElement('div'); h.className='cat'; h.textContent=c.name; qWrap.appendChild(h);
+    c.qs.forEach(function(q,i){
+      n++; var id=c.id+'_'+i;
+      var d=document.createElement('div'); d.className='q'; d.id='q_'+id;
+      d.innerHTML='<p>'+n+'. '+q+'</p><div class="scale">'+SCALE.map(function(s,j){return '<label><input type="radio" name="'+id+'" value="'+s[1]+'">'+s[0]+'</label>';}).join('')+'</div>';
+      qWrap.appendChild(d);
+    });
+  });
+  var TOTAL=n;
+  function updateProgress(){
+    var k=Object.keys(answers).length;
+    document.getElementById('pbar').style.width=(k/TOTAL*100)+'%';
+    document.getElementById('ptext').textContent=k+' of '+TOTAL+' answered';
+  }
+  qWrap.addEventListener('change',function(e){
+    if(e.target && e.target.name){ answers[e.target.name]=+e.target.value; document.getElementById('q_'+e.target.name).classList.remove('missing'); updateProgress(); }
+  });
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  document.getElementById('quiz').addEventListener('submit',function(e){
+    e.preventDefault();
+    var missing=[];
+    CATS.forEach(function(c){c.qs.forEach(function(q,i){var id=c.id+'_'+i; if(!(id in answers)){missing.push(id); document.getElementById('q_'+id).classList.add('missing');}});});
+    var err=document.getElementById('err');
+    if(missing.length){ err.textContent='Please answer every question ('+missing.length+' left). The unanswered ones are marked in red.'; err.classList.remove('hidden'); document.getElementById('q_'+missing[0]).scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    err.classList.add('hidden');
+    showResults();
+  });
+
+  function showResults(){
+    var sum=0, catScores=[];
+    CATS.forEach(function(c){var s=0; c.qs.forEach(function(q,i){s+=answers[c.id+'_'+i];}); sum+=s; catScores.push({c:c,pct:Math.round(s/(c.qs.length*3)*100)});});
+    var score=Math.round(sum/(TOTAL*3)*100);
+    var band=BANDS.find(function(b){return score>=b[0]&&score<=b[1];});
+    document.getElementById('scoreN').textContent=score;
+    document.getElementById('ring').style.background='conic-gradient(var(--brand) '+(score*3.6)+'deg,#e6e9f0 0deg)';
+    document.getElementById('band').textContent=band[2];
+    document.getElementById('bandTag').textContent='Score '+score+' / 100';
+    document.getElementById('bandText').textContent=band[3];
+    document.getElementById('cats').innerHTML=catScores.map(function(x){return '<div class="bar"><span>'+esc(x.c.name)+'</span><div class="track"><i style="width:'+x.pct+'%"></i></div><span>'+x.pct+'%</span></div>';}).join('');
+    var sorted=catScores.slice().sort(function(a,b){return a.pct-b.pct;});
+    var acts=sorted.slice(0,3).map(function(x){return '<li><b>'+esc(x.c.name)+' ('+x.pct+'%):</b> '+esc(x.c.tip)+'</li>';});
+    var best=sorted[sorted.length-1];
+    if(best.pct>=67) acts.push('<li><b>Keep going on '+esc(best.c.name)+' ('+best.pct+'%):</b> this is your strongest area. Use it as the base for your first AI project.</li>');
+    document.getElementById('actions').innerHTML=acts.join('');
+    var subj='AI Readiness Scorecard: score '+score+', want help with '+sorted[0].c.name;
+    document.getElementById('ctaMail').href='mailto:april@insertcoinindustries.com?subject='+encodeURIComponent(subj);
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('intro').classList.add('hidden');
+    var r=document.getElementById('results'); r.classList.remove('hidden'); r.scrollIntoView({behavior:'smooth'});
+    window.__scorecard={score:score,cats:catScores.map(function(x){return [x.c.name,x.pct];}),band:band[2]};
+  }
+  document.getElementById('btnAgain').onclick=function(){
+    document.getElementById('results').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+    document.getElementById('intro').classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  document.getElementById('btnClear').onclick=function(){ answers={}; qWrap.querySelectorAll('input').forEach(function(i){i.checked=false;}); qWrap.querySelectorAll('.missing').forEach(function(d){d.classList.remove('missing');}); updateProgress(); };
+})();
+</script>
+</body>
+</html>

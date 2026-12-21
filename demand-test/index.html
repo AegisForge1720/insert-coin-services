@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demand Test demo: waitlist, false-door pricing and five intent questions</title>
+<meta name="description" content="Interactive demo of a demand test: landing page, waitlist, false-door price test and five intent questions, with a live results dashboard.">
+<style>
+  :root{--ink:#172033;--muted:#5b6478;--bg:#f6f7fb;--card:#fff;--line:#e3e6ef;--brand:#2f5bea;--brand2:#1d3fb8;--accent:#ffb703;--ok:#1f8a4c;--bad:#b42318}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  .demo-bar{background:#172033;color:#fff;font-size:14px;padding:10px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .demo-bar b{color:var(--accent)}
+  .demo-bar button{background:transparent;border:1px solid #6b7488;color:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+  .demo-bar button:hover{border-color:#fff}
+  header.hero{background:linear-gradient(135deg,#2f5bea 0%,#5b3fd6 100%);color:#fff;padding:56px 20px 64px;text-align:center}
+  header.hero .tag{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+  header.hero h1{font-size:clamp(28px,5vw,46px);margin:16px auto 10px;max-width:760px;line-height:1.15}
+  header.hero p{max-width:640px;margin:0 auto 26px;font-size:18px;opacity:.93}
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  button.primary{background:var(--accent);color:#1d1d1d;border:0;border-radius:10px;padding:14px 26px;font-size:17px;font-weight:700;cursor:pointer}
+  button.primary:hover{filter:brightness(.96)}
+  button.secondary{background:#fff;color:var(--brand2);border:0;border-radius:10px;padding:14px 22px;font-size:16px;font-weight:600;cursor:pointer}
+  main{max-width:1080px;margin:-36px auto 40px;padding:0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 6px 20px rgba(23,32,51,.06)}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .price-card{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+  @media (max-width:760px){.price-card{grid-template-columns:1fr}}
+  .price{font-size:44px;font-weight:800;line-height:1}
+  .price small{font-size:16px;font-weight:500;color:var(--muted)}
+  .variant-pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);margin-left:8px;vertical-align:middle}
+  .muted{color:var(--muted)}
+  .steps{margin-top:26px}
+  .steps ol{padding-left:20px;margin:8px 0 0}
+  .steps li{margin:6px 0}
+  footer{max-width:1080px;margin:0 auto 40px;padding:0 16px;color:var(--muted);font-size:13px}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(15,20,35,.55);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:50}
+  .overlay.open{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:620px;width:100%;padding:24px;position:relative}
+  .modal h2{margin:0 0 6px;font-size:22px}
+  .close{position:absolute;top:12px;right:14px;border:0;background:transparent;font-size:24px;cursor:pointer;color:var(--muted)}
+  .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 18px}
+  .progress span{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+  .opts{display:grid;gap:8px;margin-top:10px}
+  .opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer}
+  .opts label:hover{border-color:var(--brand)}
+  .opts input{margin-top:4px}
+  textarea,input[type=email],input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+  .nav button{border-radius:9px;padding:10px 18px;font-size:15px;cursor:pointer;border:1px solid var(--line);background:#fff}
+  .nav button.next{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .nav button:disabled{opacity:.45;cursor:not-allowed}
+  .err{color:var(--bad);font-size:14px;margin-top:8px;min-height:18px}
+  .notice{background:#fff8e6;border:1px solid #f3d58a;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+  /* dashboard */
+  .dash{margin-top:26px}
+  .dash h2{margin:0 0 4px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:#f1f4ff;border-radius:12px;padding:12px 14px}
+  .kpi .v{font-size:26px;font-weight:800}
+  .kpi .l{font-size:13px;color:var(--muted)}
+  .bars{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .bar-group h4{margin:0 0 6px;font-size:15px}
+  .bar{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+  .track{grid-column:1/3;background:#eef0f6;border-radius:6px;height:10px;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+  .small-btns button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;margin-right:6px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <div><b>DEMO</b> · Sample product "PantryPal" is fictional. This page shows how a demand test works: waitlist, false-door price test and five intent questions. Answers stay in this browser only.</div>
+  <div><button id="btnDash" type="button">View results dashboard</button> <button id="btnReset" type="button">Reset demo data</button></div>
+</div>
+
+<header class="hero">
+  <span class="tag">Coming soon · early access list</span>
+  <h1>PantryPal plans your weeknight dinners from what's already in your kitchen.</h1>
+  <p>Snap your pantry, get five dinners that use what you have, and stop throwing out food. Be first in line when we open.</p>
+  <div class="cta-row">
+    <button class="primary" id="btnBuy" type="button">Get early access</button>
+    <button class="secondary" id="btnWait" type="button">Join the waitlist</button>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <div class="card"><h3>Use what you have</h3><p>Recipes built around ingredients you already bought, so less goes to waste.</p></div>
+    <div class="card"><h3>Five dinners, one list</h3><p>A weekly plan with one combined shopping list for the few things you're missing.</p></div>
+    <div class="card"><h3>Fits real schedules</h3><p>Filter by time, diet and who's eating, including picky kids.</p></div>
+  </div>
+
+  <div class="card price-card">
+    <div>
+      <h3 style="margin-top:0">Early access plan <span class="variant-pill" id="variantLabel">Variant A</span></h3>
+      <div class="price"><span id="priceShown">$6</span> <small>/ month</small></div>
+      <p class="muted" style="margin-top:8px">Sample prices for the demo. Visitors are split between two prices (A/B). Clicking "Get early access" does not charge anything: it shows a "not available yet" note and invites the visitor to answer five quick questions.</p>
+    </div>
+    <div style="text-align:right">
+      <button class="primary" id="btnBuy2" type="button">Get early access</button>
+    </div>
+  </div>
+
+  <div class="card steps">
+    <h3>What this demo measures</h3>
+    <ol>
+      <li><b>Interest:</b> how many visitors click "Get early access" or "Join the waitlist".</li>
+      <li><b>Price signal:</b> click-through on price A vs price B (false-door test; no payment is taken).</li>
+      <li><b>Intent:</b> how many clickers finish five questions: current situation, desired outcome, what didn't work before, budget, anything else.</li>
+      <li><b>Segments:</b> which groups have which obstacle and which budget, used for the segment report.</li>
+    </ol>
+  </div>
+
+  <section class="card dash hidden" id="dash">
+    <h2>Results dashboard (this browser)</h2>
+    <p class="muted">Counts come from clicks and answers made in this demo on this device. Sample data can be loaded to show what a finished test looks like; sample data is labeled and fictional.</p>
+    <div class="small-btns" style="margin:10px 0"><button id="btnSample" type="button">Load sample results</button> <button id="btnClearSample" type="button">Clear results</button> <span id="sampleFlag" class="variant-pill hidden">Includes fictional sample data</span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="bars" id="bars"></div>
+    <h3 style="margin-top:18px">Segment view: obstacle × budget</h3>
+    <div id="seg" style="overflow:auto"></div>
+    <h3 style="margin-top:18px">Open answers ("anything else")</h3>
+    <ul id="notes" class="muted"></ul>
+  </section>
+</main>
+
+<footer>
+  Demo built by Insert Coin Industries LLC for the Demand Test service. The five intent questions follow the format described by Daniel Priestley on The Diary Of A CEO (Dec 21, 2026). No real product is offered and no payment is collected on this page.
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <button class="close" id="btnClose" type="button" aria-label="Close">×</button>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='demandTestDemo.v1';
+  var PRICES={A:6,B:9};
+  var Q=[
+    {id:'situation',title:'Which best describes your current situation?',opts:['I cook most nights and plan meals myself','I cook, but usually decide at the last minute','Someone else in my home does most of the cooking','I mostly order takeout or delivery']},
+    {id:'outcome',title:'Which outcome are you looking for most?',opts:['Waste less food','Spend less on groceries','Save time deciding what to cook','Eat healthier on weeknights']},
+    {id:'blocked',title:'What have you tried that didn\'t work, or what holds you back?',opts:['Meal-kit subscriptions (too expensive or wasteful)','Recipe apps (too much planning)','Writing my own meal plans (hard to keep up)','Nothing yet, I haven\'t found a good option']},
+    {id:'budget',title:'What monthly budget would you be happy to spend on this?',opts:['Under $5','$5 to $9','$10 to $15','More than $15']},
+    {id:'notes',title:'Anything else you want us to know?',open:true}
+  ];
+
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+  var state=load();
+  if(!state){state={variant:Math.random()<0.5?'A':'B',views:0,clicks:{buy:0,wait:0},clicksByVariant:{A:0,B:0},viewsByVariant:{A:0,B:0},responses:[],sample:false};}
+  state.views++; state.viewsByVariant[state.variant]++; save(state);
+
+  var price=PRICES[state.variant];
+  document.getElementById('priceShown').textContent='$'+price;
+  document.getElementById('variantLabel').textContent='Variant '+state.variant;
+
+  var overlay=document.getElementById('overlay'), body=document.getElementById('mBody');
+  var flow=null;
+  function open(){overlay.classList.add('open');}
+  function close(){overlay.classList.remove('open'); flow=null;}
+  document.getElementById('btnClose').onclick=close;
+  overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
+
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  function startFlow(kind){
+    if(kind==='buy'){state.clicks.buy++; state.clicksByVariant[state.variant]++;} else {state.clicks.wait++;}
+    save(state);
+    flow={kind:kind,step:0,answers:{},variant:state.variant,price:kind==='buy'?price:null};
+    renderIntro();
+    open();
+  }
+  document.getElementById('btnBuy').onclick=function(){startFlow('buy');};
+  document.getElementById('btnBuy2').onclick=function(){startFlow('buy');};
+  document.getElementById('btnWait').onclick=function(){startFlow('wait');};
+
+  function renderIntro(){
+    var head = flow.kind==='buy'
+      ? '<h2 id="mTitle">PantryPal isn\'t available in your area just yet.</h2><div class="notice">You clicked early access at <b>$'+flow.price+'/month</b>. Nothing was charged. Answer five quick questions to join the early access list and help shape the launch.</div>'
+      : '<h2 id="mTitle">Join the PantryPal waitlist</h2><p class="muted">Five quick questions help us build the right thing for you.</p>';
+    body.innerHTML=head+'<div class="nav"><span></span><button class="next" id="go" type="button">Start the 5 questions</button></div>';
+    document.getElementById('go').onclick=function(){flow.step=1;renderQ();};
+  }
+
+  function renderQ(){
+    var i=flow.step-1, q=Q[i];
+    var h='<div class="muted" style="font-size:13px">Question '+flow.step+' of 5</div><div class="progress"><span style="width:'+(flow.step/6*100)+'%"></span></div><h2 id="mTitle">'+esc(q.title)+'</h2>';
+    if(q.open){
+      h+='<textarea id="notesIn" rows="4" maxlength="400" placeholder="Optional">'+esc(flow.answers.notes||'')+'</textarea>';
+    } else {
+      h+='<div class="opts">'+q.opts.map(function(o,j){var c=flow.answers[q.id]===o?' checked':'';return '<label><input type="radio" name="q" value="'+j+'"'+c+'> <span>'+esc(o)+'</span></label>';}).join('')+'</div>';
+    }
+    h+='<div class="err" id="err"></div><div class="nav"><button id="back" type="button">Back</button><button class="next" id="next" type="button">'+(flow.step===5?'Continue':'Next')+'</button></div>';
+    body.innerHTML=h;
+    document.getElementById('back').onclick=function(){ if(q.open){flow.answers.notes=document.getElementById('notesIn').value;} flow.step--; if(flow.step===0){renderIntro();} else {renderQ();} };
+    document.getElementById('next').onclick=function(){
+      if(q.open){ flow.answers.notes=document.getElementById('notesIn').value.trim(); }
+      else {
+        var sel=body.querySelector('input[name=q]:checked');
+        if(!sel){document.getElementById('err').textContent='Please pick one option.';return;}
+        flow.answers[q.id]=q.opts[+sel.value];
+      }
+      if(flow.step===5){renderEmail();} else {flow.step++; renderQ();}
+    };
+  }
+
+  function renderEmail(){
+    body.innerHTML='<div class="muted" style="font-size:13px">Last step</div><div class="progress"><span style="width:92%"></span></div><h2 id="mTitle">Where should we send your early access invite?</h2><input type="email" id="email" placeholder="you@example.com (demo: not stored or sent)"><div class="err" id="err"></div><div class="nav"><button id="back" type="button">Back</button><button class="next" id="done" type="button">Join the list</button></div>';
+    document.getElementById('back').onclick=function(){flow.step=5;renderQ();};
+    document.getElementById('done').onclick=function(){
+      var v=document.getElementById('email').value.trim();
+      if(v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){document.getElementById('err').textContent='Please enter a valid email, or leave it blank in this demo.';return;}
+      state.responses.push({kind:flow.kind,variant:flow.variant,price:flow.price,situation:flow.answers.situation,outcome:flow.answers.outcome,blocked:flow.answers.blocked,budget:flow.answers.budget,notes:flow.answers.notes||'',email:v?'(provided)':'(blank)',t:Date.now()});
+      save(state);
+      body.innerHTML='<h2 id="mTitle">You\'re on the list. Thank you!</h2><p class="muted">Your answers were saved in this browser for the demo dashboard. In a real test they go to a private sheet or form tool the founder owns.</p><div class="nav"><button id="seeDash" type="button">See results dashboard</button><button class="next" id="fin" type="button">Close</button></div>';
+      document.getElementById('fin').onclick=close;
+      document.getElementById('seeDash').onclick=function(){close();showDash();};
+    };
+  }
+
+  function count(list,key,opts){var m={};opts.forEach(function(o){m[o]=0});list.forEach(function(r){if(r[key]!=null){m[r[key]]=(m[r[key]]||0)+1}});return m;}
+  function barsHtml(title,m,total){
+    var h='<div class="bar-group"><h4>'+esc(title)+'</h4>';
+    Object.keys(m).forEach(function(k){var pct=total?Math.round(m[k]/total*100):0;h+='<div class="bar"><span>'+esc(k)+'</span><span>'+m[k]+' ('+pct+'%)</span><div class="track"><i style="width:'+pct+'%"></i></div></div>';});
+    return h+'</div>';
+  }
+  function renderDash(){
+    var R=state.responses, n=R.length;
+    var clicks=state.clicks.buy+state.clicks.wait;
+    var k=document.getElementById('kpis');
+    var rate=function(a,b){return b?Math.round(a/b*100)+'%':'n/a';};
+    k.innerHTML=[
+      ['Page views',state.views],['Clicks (early access + waitlist)',clicks],['Click rate',rate(clicks,state.views)],
+      ['Completed 5 questions',n],['Completion after click',rate(n,clicks)],
+      ['Price A clicks / views','$'+PRICES.A+': '+state.clicksByVariant.A+' / '+state.viewsByVariant.A+' ('+rate(state.clicksByVariant.A,state.viewsByVariant.A)+')'],
+      ['Price B clicks / views','$'+PRICES.B+': '+state.clicksByVariant.B+' / '+state.viewsByVariant.B+' ('+rate(state.clicksByVariant.B,state.viewsByVariant.B)+')']
+    ].map(function(x){return '<div class="kpi"><div class="v">'+esc(x[1])+'</div><div class="l">'+esc(x[0])+'</div></div>';}).join('');
+    document.getElementById('bars').innerHTML=
+      barsHtml('1. Current situation',count(R,'situation',Q[0].opts),n)+
+      barsHtml('2. Desired outcome',count(R,'outcome',Q[1].opts),n)+
+      barsHtml('3. What didn\'t work / holds them back',count(R,'blocked',Q[2].opts),n)+
+      barsHtml('4. Monthly budget',count(R,'budget',Q[3].opts),n);
+    var b=Q[2].opts, bu=Q[3].opts;
+    var t='<table><tr><th>Obstacle \\ Budget</th>'+bu.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'<th>Total</th></tr>';
+    b.forEach(function(o){var row=0;t+='<tr><td>'+esc(o)+'</td>'+bu.map(function(x){var c=R.filter(function(r){return r.blocked===o&&r.budget===x}).length;row+=c;return '<td>'+c+'</td>';}).join('')+'<td><b>'+row+'</b></td></tr>';});
+    document.getElementById('seg').innerHTML=t+'</table>';
+    var notes=R.filter(function(r){return r.notes}).map(function(r){return '<li>'+esc(r.notes)+'</li>';});
+    document.getElementById('notes').innerHTML=notes.length?notes.join(''):'<li>No open answers yet.</li>';
+    document.getElementById('sampleFlag').classList.toggle('hidden',!state.sample);
+  }
+  function showDash(){var d=document.getElementById('dash');d.classList.remove('hidden');renderDash();d.scrollIntoView({behavior:'smooth'});}
+  document.getElementById('btnDash').onclick=showDash;
+
+  function pick(a,w){var r=Math.random(),s=0;for(var i=0;i<a.length;i++){s+=w[i];if(r<s)return a[i];}return a[a.length-1];}
+  document.getElementById('btnSample').onclick=function(){
+    if(state.sample){showDash();return;}
+    var notesPool=['Would love a grocery delivery tie-in.','Please add vegetarian options.','I share a kitchen with roommates.','', '', 'Can it handle allergies?',''];
+    state.views+=420; state.viewsByVariant.A+=212; state.viewsByVariant.B+=208;
+    state.clicks.buy+=61; state.clicks.wait+=23; state.clicksByVariant.A+=37; state.clicksByVariant.B+=24;
+    for(var i=0;i<58;i++){
+      var v=Math.random()<0.5?'A':'B';
+      state.responses.push({kind:Math.random()<0.72?'buy':'wait',variant:v,price:PRICES[v],
+        situation:pick(Q[0].opts,[.34,.38,.08,.20]),
+        outcome:pick(Q[1].opts,[.36,.27,.25,.12]),
+        blocked:pick(Q[2].opts,[.30,.33,.17,.20]),
+        budget:pick(Q[3].opts,[.22,.41,.27,.10]),
+        notes:notesPool[Math.floor(Math.random()*notesPool.length)],email:'(sample)',sample:true,t:Date.now()});
+    }
+    state.sample=true; save(state); showDash();
+  };
+  function resetAll(){try{localStorage.removeItem(KEY)}catch(e){} location.reload();}
+  document.getElementById('btnClearSample').onclick=resetAll;
+  document.getElementById('btnReset').onclick=resetAll;
+  if(location.hash==='#dashboard'){showDash();}
+})();
+</script>
+</body>
+</html>
